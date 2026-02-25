@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-Based Employee Attrition Prediction & Performance Analytics System">
+    <title>{% block title %}AttritionAI{% endblock %} — Employee Analytics</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+    {% if current_user.is_authenticated %}
+    <!-- ===== App Layout with Sidebar ===== -->
+    <div class="app-layout">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon"></div>
+                <h2>AttritionAI<br><small style="font-weight:400; font-size:11px; opacity:0.6;">Analytics
+                        Platform</small></h2>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="{{ url_for('dashboard.index') }}"
+                        class="nav-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}"
+                        id="nav-dashboard">
+                    
+                        Dashboard
+                    </a>
+                    <a href="{{ url_for('prediction.predict') }}"
+                        class="nav-link {% if request.endpoint == 'prediction.predict' %}active{% endif %}"
+                        id="nav-predict">
+                    
+                        Predict Attrition
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Management</div>
+                    <a href="{{ url_for('employee.list_employees') }}"
+                        class="nav-link {% if request.endpoint == 'employee.list_employees' %}active{% endif %}"
+                        id="nav-employees">
+                    
+                        Employees
+                    </a>
+                    <a href="{{ url_for('employee.reports') }}"
+                        class="nav-link {% if request.endpoint == 'employee.reports' %}active{% endif %}"
+                        id="nav-reports">
+                
+                        Reports
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="{{ url_for('auth.logout') }}" class="nav-link" id="nav-logout">
+                 
+                    Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="top-bar">
+                <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+                <div class="user-info">
+                    <span style="color: var(--text-secondary); font-size: 14px;">{{ current_user.username }}</span>
+                    <div class="user-avatar">{{ current_user.username[0]|upper }}</div>
+                </div>
+            </div>
+
+            <div class="page-content">
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+                {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    {% else %}
+    <!-- ===== Auth pages (no sidebar) ===== -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div style="position: fixed; top: 20px; right: 20px; z-index: 999; max-width: 400px;">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+    {% block auth_content %}{% endblock %}
+    {% endif %}
+
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

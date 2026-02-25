@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Employees{% endblock %}
+{% block page_title %}Employee Management{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Search & Actions Bar -->
+    <div
+        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
+        <form class="search-bar" method="GET" action="{{ url_for('employee.list_employees') }}">
+            <input type="text" class="form-control" name="search" id="employee-search"
+                placeholder="🔍 Search by name, department, role..." value="{{ search }}">
+            <button type="submit" class="btn btn-secondary">Search</button>
+        </form>
+        <a href="{{ url_for('employee.add_employee') }}" class="btn btn-success" id="add-employee-btn">
+            ➕ Add Employee
+        </a>
+    </div>
+
+    <!-- Employee Table -->
+    <div class="card">
+        <div class="table-wrapper">
+            <table id="employees-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Age</th>
+                        <th>Department</th>
+                        <th>Job Role</th>
+                        <th>Monthly Income</th>
+                        <th>Satisfaction</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if employees.items %}
+                    {% for emp in employees.items %}
+                    <tr>
+                        <td>#{{ emp.id }}</td>
+                        <td style="font-weight: 500;">{{ emp.name }}</td>
+                        <td>{{ emp.age }}</td>
+                        <td><span class="badge badge-primary">{{ emp.department }}</span></td>
+                        <td>{{ emp.job_role }}</td>
+                        <td>${{ '{:,}'.format(emp.monthly_income or 0) }}</td>
+                        <td>
+                            {% if emp.job_satisfaction %}
+                            {% if emp.job_satisfaction >= 3 %}
+                            <span class="badge badge-success">Level {{ emp.job_satisfaction }}</span>
+                            {% elif emp.job_satisfaction == 2 %}
+                            <span class="badge badge-warning">Level {{ emp.job_satisfaction }}</span>
+                            {% else %}
+                            <span class="badge badge-danger">Level {{ emp.job_satisfaction }}</span>
+                            {% endif %}
+                            {% else %}
+                            <span class="badge badge-primary">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if emp.attrition == 'Yes' %}
+                            <span class="badge badge-danger">Left</span>
+                            {% else %}
+                            <span class="badge badge-success">Active</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="POST" action="{{ url_for('employee.delete_employee', id=emp.id) }}"
+                                style="display: inline;"
+                                onsubmit="return confirm('Are you sure you want to delete this employee?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 48px; color: var(--text-muted);">
+                            {% if search %}
+                            No employees found matching "{{ search }}"
+                            {% else %}
+                            No employee records yet. <a href="{{ url_for('employee.add_employee') }}">Add one</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if employees.pages > 1 %}
+        <div class="pagination">
+            {% if employees.has_prev %}
+            <a href="{{ url_for('employee.list_employees', page=employees.prev_num, search=search) }}">← Prev</a>
+            {% endif %}
+
+            {% for page in employees.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page %}
+            <a href="{{ url_for('employee.list_employees', page=page, search=search) }}"
+                class="{% if page == employees.page %}active{% endif %}">{{ page }}</a>
+            {% else %}
+            <span class="disabled">…</span>
+            {% endif %}
+            {% endfor %}
+
+            {% if employees.has_next %}
+            <a href="{{ url_for('employee.list_employees', page=employees.next_num, search=search) }}">Next →</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

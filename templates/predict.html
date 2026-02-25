@@ -1,0 +1,358 @@
+{% extends 'base.html' %}
+{% block title %}Predict Attrition{% endblock %}
+{% block page_title %}Attrition Prediction{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="card" style="max-width: 1000px;">
+        <div class="card-header">
+            <div>
+                <div class="card-title"> Employee Attrition Prediction</div>
+                <div class="card-subtitle">Enter employee details to predict attrition risk</div>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('prediction.predict') }}" id="prediction-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <!-- Section: Personal Info -->
+            <h3
+                style="margin: 16px 0 8px; color: var(--text-secondary); font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">
+                Personal Information</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label" for="age">Age</label>
+                    <input type="number" class="form-control" id="age" name="age" placeholder="e.g. 35" min="18"
+                        max="65" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="gender">Gender</label>
+                    <select class="form-control" id="gender" name="gender" required>
+                        <option value=""></option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="marital_status">Marital Status</label>
+                    <select class="form-control" id="marital_status" name="marital_status" required>
+                        <option value=""></option>
+                        <option value="Single">Single</option>
+                        <option value="Married">Married</option>
+                        <option value="Divorced">Divorced</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="education">Education Level</label>
+                    <select class="form-control" id="education" name="education" required>
+                        <option value=""></option>
+                        <option value="1">1 — Below College</option>
+                        <option value="2">2 — College</option>
+                        <option value="3" selected>3 — Bachelor</option>
+                        <option value="4">4 — Master</option>
+                        <option value="5">5 — Doctor</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="education_field">Education Field</label>
+                    <select class="form-control" id="education_field" name="education_field" required>
+                        <option value=""></option>
+                        <option value="Life Sciences">Life Sciences</option>
+                        <option value="Medical">Medical</option>
+                        <option value="Marketing">Marketing</option>
+                        <option value="Technical Degree">Technical Degree</option>
+                        <option value="Human Resources">Human Resources</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="distance_from_home">Distance from Home (km)</label>
+                    <input type="number" class="form-control" id="distance_from_home" name="distance_from_home"
+                        placeholder="e.g. 10" min="0" required>
+                </div>
+            </div>
+
+            <!-- Section: Job Details -->
+            <h3
+                style="margin: 24px 0 8px; color: var(--text-secondary); font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">
+                Job Details</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label" for="department">Department</label>
+                    <select class="form-control" id="department" name="department" required>
+                        <option value=""></option>
+                        <option value="Research & Development">Research & Development</option>
+                        <option value="Sales">Sales</option>
+                        <option value="Human Resources">Human Resources</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="job_role">Job Role</label>
+                    <select class="form-control" id="job_role" name="job_role" required>
+                        <option value=""></option>
+                        <option value="Laboratory Technician">Laboratory Technician</option>
+                        <option value="Research Scientist">Research Scientist</option>
+                        <option value="Sales Executive">Sales Executive</option>
+                        <option value="Sales Representative">Sales Representative</option>
+                        <option value="Human Resources">Human Resources</option>
+                        <option value="Manufacturing Director">Manufacturing Director</option>
+                        <option value="Healthcare Representative">Healthcare Representative</option>
+                        <option value="Manager">Manager</option>
+                        <option value="Research Director">Research Director</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="job_level">Job Level</label>
+                    <select class="form-control" id="job_level" name="job_level" required>
+                        <option value=""></option>
+                        <option value="1">1 — Entry</option>
+                        <option value="2">2 — Junior</option>
+                        <option value="3">3 — Mid</option>
+                        <option value="4">4 — Senior</option>
+                        <option value="5">5 — Executive</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="business_travel">Business Travel</label>
+                    <select class="form-control" id="business_travel" name="business_travel" required>
+                        <option value=""></option>
+                        <option value="Travel_Rarely">Travel Rarely</option>
+                        <option value="Travel_Frequently">Travel Frequently</option>
+                        <option value="Non-Travel">Non-Travel</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="overtime">Overtime</label>
+                    <select class="form-control" id="overtime" name="overtime" required>
+                        <option value=""></option>
+                        <option value="No">No</option>
+                        <option value="Yes">Yes</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="num_companies_worked">Companies Worked</label>
+                    <input type="number" class="form-control" id="num_companies_worked" name="num_companies_worked"
+                        placeholder="e.g. 3" min="0" required>
+                </div>
+            </div>
+
+            <!-- Section: Compensation -->
+            <h3
+                style="margin: 24px 0 8px; color: var(--text-secondary); font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">
+                Compensation</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label" for="monthly_income">Monthly Income ($)</label>
+                    <input type="number" class="form-control" id="monthly_income" name="monthly_income"
+                        placeholder="e.g. 5000" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="daily_rate">Daily Rate ($)</label>
+                    <input type="number" class="form-control" id="daily_rate" name="daily_rate" placeholder="e.g. 800"
+                        min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="hourly_rate">Hourly Rate ($)</label>
+                    <input type="number" class="form-control" id="hourly_rate" name="hourly_rate" placeholder="e.g. 65"
+                        min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="monthly_rate">Monthly Rate ($)</label>
+                    <input type="number" class="form-control" id="monthly_rate" name="monthly_rate"
+                        placeholder="e.g. 14000" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="percent_salary_hike">Salary Hike (%)</label>
+                    <input type="number" class="form-control" id="percent_salary_hike" name="percent_salary_hike"
+                        placeholder="e.g. 15" min="0" max="25" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="stock_option_level">Stock Option Level</label>
+                    <select class="form-control" id="stock_option_level" name="stock_option_level" required>
+                        <option value=""></option>
+                        <option value="0">0 — None</option>
+                        <option value="1">1 — Low</option>
+                        <option value="2">2 — Medium</option>
+                        <option value="3">3 — High</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Section: Satisfaction & Performance -->
+            <h3
+                style="margin: 24px 0 8px; color: var(--text-secondary); font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">
+                Satisfaction & Performance</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label" for="environment_satisfaction">Environment Satisfaction</label>
+                    <select class="form-control" id="environment_satisfaction" name="environment_satisfaction" required>
+                        <option value=""></option>
+                        <option value="1">1 — Low</option>
+                        <option value="2">2 — Medium</option>
+                        <option value="3">3 — High</option>
+                        <option value="4">4 — Very High</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="job_satisfaction">Job Satisfaction</label>
+                    <select class="form-control" id="job_satisfaction" name="job_satisfaction" required>
+                        <option value=""></option>
+                        <option value="1">1 — Low</option>
+                        <option value="2">2 — Medium</option>
+                        <option value="3">3 — High</option>
+                        <option value="4">4 — Very High</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="relationship_satisfaction">Relationship Satisfaction</label>
+                    <select class="form-control" id="relationship_satisfaction" name="relationship_satisfaction"
+                        required>
+                        <option value=""></option>
+                        <option value="1">1 — Low</option>
+                        <option value="2">2 — Medium</option>
+                        <option value="3">3 — High</option>
+                        <option value="4">4 — Very High</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="job_involvement">Job Involvement</label>
+                    <select class="form-control" id="job_involvement" name="job_involvement" required>
+                        <option value=""></option>
+                        <option value="1">1 — Low</option>
+                        <option value="2">2 — Medium</option>
+                        <option value="3">3 — High</option>
+                        <option value="4">4 — Very High</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="work_life_balance">Work-Life Balance</label>
+                    <select class="form-control" id="work_life_balance" name="work_life_balance" required>
+                        <option value=""></option>
+                        <option value="1">1 — Bad</option>
+                        <option value="2">2 — Good</option>
+                        <option value="3">3 — Better</option>
+                        <option value="4">4 — Best</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="performance_rating">Performance Rating</label>
+                    <select class="form-control" id="performance_rating" name="performance_rating" required>
+                        <option value=""></option>
+                        <option value="1">1 — Low</option>
+                        <option value="2">2 — Medium</option>
+                        <option value="3">3 — High</option>
+                        <option value="4">4 — Outstanding</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="training_times_last_year">Training Times Last Year</label>
+                    <input type="number" class="form-control" id="training_times_last_year"
+                        name="training_times_last_year" placeholder="e.g. 3" min="0" max="6" required>
+                </div>
+            </div>
+
+            <!-- Section: Experience -->
+            <h3
+                style="margin: 24px 0 8px; color: var(--text-secondary); font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">
+                Experience</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label" for="total_working_years">Total Working Years</label>
+                    <input type="number" class="form-control" id="total_working_years" name="total_working_years"
+                        placeholder="e.g. 10" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="years_at_company">Years at Company</label>
+                    <input type="number" class="form-control" id="years_at_company" name="years_at_company"
+                        placeholder="e.g. 5" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="years_in_current_role">Years in Current Role</label>
+                    <input type="number" class="form-control" id="years_in_current_role" name="years_in_current_role"
+                        placeholder="e.g. 3" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="years_since_last_promotion">Years Since Last Promotion</label>
+                    <input type="number" class="form-control" id="years_since_last_promotion"
+                        name="years_since_last_promotion" placeholder="e.g. 2" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="years_with_curr_manager">Years with Current Manager</label>
+                    <input type="number" class="form-control" id="years_with_curr_manager"
+                        name="years_with_curr_manager" placeholder="e.g. 3" min="0" required>
+                </div>
+            </div>
+
+            <div style="margin-top: 24px;">
+                <button type="submit" class="btn btn-primary btn-lg" id="predict-btn">
+                     Predict Attrition Risk
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Prediction Result -->
+    {% if result %}
+    {% if result.error is defined %}
+    <div class="alert alert-danger" style="margin-top: 24px;">
+        ⚠️ Error: {{ result.error }}
+    </div>
+    {% else %}
+    <div class="result-card risk-{{ result.risk_level|lower }}" id="prediction-result">
+        <div class="result-value">{{ result.probability }}%</div>
+        <div class="result-label">
+            Attrition Risk: {{ result.risk_level }}
+        </div>
+        <div class="result-description">
+            {% if result.risk_level == 'High' %}
+            ⚠️ This employee has a <strong>high risk</strong> of leaving. Immediate intervention recommended.
+            {% elif result.risk_level == 'Medium' %}
+            ⚡ This employee has a <strong>moderate risk</strong> of attrition. Monitor and consider engagement
+            strategies.
+            {% else %}
+            ✅ This employee has a <strong>low risk</strong> of leaving. Continue maintaining positive work environment.
+            {% endif %}
+        </div>
+
+        <div style="display: flex; justify-content: center; gap: 32px; margin-top: 24px;">
+            <div>
+                <div style="font-size: 24px; font-weight: 700; color: var(--success);">{{
+                    result.details.stay_probability }}%</div>
+                <div style="font-size: 13px; color: var(--text-muted);">Probability to Stay</div>
+            </div>
+            <div>
+                <div style="font-size: 24px; font-weight: 700; color: var(--danger);">{{
+                    result.details.leave_probability }}%</div>
+                <div style="font-size: 13px; color: var(--text-muted);">Probability to Leave</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

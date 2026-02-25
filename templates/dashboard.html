@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Analytics Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card primary fade-in fade-in-delay-1" id="stat-total">
+        <div class="stat-info">
+            <h3>Total Employees</h3>
+            <div class="stat-value" id="total-employees">—</div>
+            <div class="stat-change positive">Active workforce</div>
+        </div>
+
+    </div>
+
+    <div class="stat-card success fade-in fade-in-delay-2" id="stat-active">
+        <div class="stat-info">
+            <h3>Active Employees</h3>
+            <div class="stat-value" id="active-employees">—</div>
+            <div class="stat-change positive">Currently employed</div>
+        </div>
+
+    </div>
+
+    <div class="stat-card danger fade-in fade-in-delay-3" id="stat-attrition">
+        <div class="stat-info">
+            <h3>Attrition Count</h3>
+            <div class="stat-value" id="attrition-count">—</div>
+            <div class="stat-change negative">Left organization</div>
+        </div>
+
+    </div>
+
+    <div class="stat-card warning fade-in fade-in-delay-4" id="stat-rate">
+        <div class="stat-info">
+            <h3>Attrition Rate</h3>
+            <div class="stat-value" id="attrition-rate">—%</div>
+            <div class="stat-change negative">Overall rate</div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="charts-grid">
+    <!-- Department-wise Attrition -->
+    <div class="chart-card fade-in">
+        <div class="card-header">
+            <div>
+                <div class="card-title">Department-wise Attrition</div>
+                <div class="card-subtitle">Attrition breakdown by department</div>
+            </div>
+            <span class="badge badge-primary">Bar Chart</span>
+        </div>
+        <div class="chart-container">
+            <canvas id="departmentChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Attrition Distribution -->
+    <div class="chart-card fade-in">
+        <div class="card-header">
+            <div>
+                <div class="card-title">Attrition Distribution</div>
+                <div class="card-subtitle">Active vs. left employees</div>
+            </div>
+            <span class="badge badge-success">Doughnut</span>
+        </div>
+        <div class="chart-container">
+            <canvas id="attritionPieChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Job Satisfaction -->
+    <div class="chart-card fade-in">
+        <div class="card-header">
+            <div>
+                <div class="card-title">Job Satisfaction Distribution</div>
+                <div class="card-subtitle">Employee satisfaction levels (1-4)</div>
+            </div>
+            <span class="badge badge-warning">Polar Area</span>
+        </div>
+        <div class="chart-container">
+            <canvas id="satisfactionChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="chart-card fade-in">
+        <div class="card-header">
+            <div>
+                <div class="card-title">Quick Actions</div>
+                <div class="card-subtitle">Common tasks</div>
+            </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; padding-top: 12px;">
+            <a href="{{ url_for('prediction.predict') }}" class="btn btn-primary btn-lg" id="action-predict">
+                Predict Employee Attrition
+            </a>
+            <a href="{{ url_for('employee.add_employee') }}" class="btn btn-success btn-lg" id="action-add">
+                Add New Employee
+            </a>
+            <a href="{{ url_for('employee.list_employees') }}" class="btn btn-secondary btn-lg" id="action-view">
+                View All Employees
+            </a>
+            <a href="{{ url_for('employee.reports') }}" class="btn btn-secondary btn-lg" id="action-reports">
+                Generate Report
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

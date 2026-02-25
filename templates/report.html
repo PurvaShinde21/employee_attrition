@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Analytics Reports{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+
+    <!-- Summary Stats Row -->
+    <div class="stats-grid" style="margin-bottom: 32px;">
+        <div class="stat-card">
+            <div class="stat-value" id="total-count">{{ stats.total }}</div>
+            <div class="stat-label">Total Employees</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" style="color: var(--success);">{{ stats.active_count }}</div>
+            <div class="stat-label">Active Employees</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" style="color: var(--danger);">{{ stats.attrition_count }}</div>
+            <div class="stat-label">Employees Left</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" style="color: var(--warning);">{{ stats.attrition_rate }}%</div>
+            <div class="stat-label">Attrition Rate</div>
+        </div>
+    </div>
+
+    <!-- Income Insight -->
+<!-- Income Insight -->
+<div class="stats-grid" style="grid-template-columns: 1fr 1fr 1fr 1fr; margin-bottom: 32px;">
+
+    <!-- Average Income -->
+    <div class="stat-card" style="grid-column: span 2; display:flex; justify-content:space-between; align-items:center; padding:20px;">
+        
+        <!-- Left: Stayed & Left -->
+        <div style="display:flex; gap:40px;">
+            <div style="text-align:center;">
+                <div style="font-size:1.5rem; font-weight:700; color:var(--success);">
+                    ${{ "{:,}".format(stats.avg_income_active) }}
+                </div>
+                <div style="font-size:12px; color:var(--text-secondary);">
+                    Stayed
+                </div>
+            </div>
+
+            <div style="text-align:center;">
+                <div style="font-size:1.5rem; font-weight:700; color:var(--danger);">
+                    ${{ "{:,}".format(stats.avg_income_left) }}
+                </div>
+                <div style="font-size:12px; color:var(--text-secondary);">
+                    Left
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Label -->
+        <div class="stat-label" style="text-align:right;">
+            Average Income
+        </div>
+    </div>
+
+    <!-- Attrition Rate (Overtime) -->
+    <div class="stat-card" style="grid-column: span 2; display:flex; justify-content:space-between; align-items:center; padding:20px;">
+        
+        <!-- Left: With & Without Overtime -->
+        <div style="display:flex; gap:40px;">
+            <div style="text-align:center;">
+                <div style="font-size:1.5rem; font-weight:700; color:var(--danger);">
+                    {{ stats.overtime_yes_rate }}%
+                </div>
+                <div style="font-size:12px; color:var(--text-secondary);">
+                    With Overtime
+                </div>
+            </div>
+
+            <div style="text-align:center;">
+                <div style="font-size:1.5rem; font-weight:700; color:var(--success);">
+                    {{ stats.overtime_no_rate }}%
+                </div>
+                <div style="font-size:12px; color:var(--text-secondary);">
+                    Without Overtime
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Label -->
+        <div class="stat-label" style="text-align:right;">
+            Attrition Rate
+        </div>
+    </div>
+
+</div>
+
+        <!-- Department Breakdown -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"> Department Breakdown</h3>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Department</th>
+                        <th>Total</th>
+                        <th>Left</th>
+                        <th>Rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for dept, total, left in dept_stats %}
+                    <tr>
+                        <td>{{ dept }}</td>
+                        <td>{{ total }}</td>
+                        <td style="color:var(--danger);">{{ left }}</td>
+                        <td>
+                            <span
+                                class="badge {% if (left/total*100) > 20 %}badge-danger{% else %}badge-success{% endif %}">
+                                {{ "%.1f"|format(left/total*100) }}%
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Job Role Breakdown -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"> Job Role Breakdown (Top 10)</h3>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Job Role</th>
+                        <th>Total</th>
+                        <th>Left</th>
+                        <th>Rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for role, total, left in role_stats %}
+                    <tr>
+                        <td>{{ role }}</td>
+                        <td>{{ total }}</td>
+                        <td style="color:var(--danger);">{{ left }}</td>
+                        <td>
+                            <span
+                                class="badge {% if (left/total*100) > 20 %}badge-danger{% else %}badge-success{% endif %}">
+                                {{ "%.1f"|format(left/total*100) }}%
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Job Satisfaction -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"> Job Satisfaction vs Attrition</h3>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Satisfaction Level</th>
+                        <th>Total</th>
+                        <th>Left</th>
+                        <th>Attrition Rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set labels = {1: '1 — Low', 2: '2 — Medium', 3: '3 — High', 4: '4 — Very High'} %}
+                    {% for level, total, left in satisfaction_stats %}
+                    <tr>
+                        <td>{{ labels.get(level, level) }}</td>
+                        <td>{{ total }}</td>
+                        <td style="color:var(--danger);">{{ left }}</td>
+                        <td>
+                            <span
+                                class="badge {% if (left/total*100) > 20 %}badge-danger{% else %}badge-success{% endif %}">
+                                {{ "%.1f"|format(left/total*100) }}%
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Performance Rating -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"> Performance Rating vs Attrition</h3>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Rating</th>
+                        <th>Total</th>
+                        <th>Left</th>
+                        <th>Attrition Rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set perf_labels = {1: '1 — Low', 2: '2 — Good', 3: '3 — Excellent', 4: '4 — Outstanding'} %}
+                    {% for rating, total, left in perf_stats %}
+                    <tr>
+                        <td>{{ perf_labels.get(rating, rating) }}</td>
+                        <td>{{ total }}</td>
+                        <td style="color:var(--danger);">{{ left }}</td>
+                        <td>
+                            <span
+                                class="badge {% if (left/total*100) > 20 %}badge-danger{% else %}badge-success{% endif %}">
+                                {{ "%.1f"|format(left/total*100) }}%
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
